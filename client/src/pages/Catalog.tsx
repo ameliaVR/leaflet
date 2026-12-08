@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/catalog.css';
@@ -20,7 +20,7 @@ type Book = {
 
 type SortMode = 'new' | 'title';
 
-const API = 'http://127.0.0.1:3001';
+const API = '';
 
 export default function Catalog() {
   const [books, setBooks] = useState<Book[]>([]);
@@ -32,7 +32,7 @@ export default function Catalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Завантаження книг із PostgreSQL
+  // Р—Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ РєРЅРёРі С–Р· PostgreSQL
   useEffect(() => {
     const controller = new AbortController();
 
@@ -46,7 +46,7 @@ export default function Catalog() {
 
         if (!response.ok) {
           throw new Error(
-            data.error || 'Не вдалося завантажити каталог'
+            data.error || 'РќРµ РІРґР°Р»РѕСЃСЏ Р·Р°РІР°РЅС‚Р°Р¶РёС‚Рё РєР°С‚Р°Р»РѕРі'
           );
         }
 
@@ -54,7 +54,7 @@ export default function Catalog() {
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(
-            err instanceof Error ? err.message : 'Помилка'
+            err instanceof Error ? err.message : 'РџРѕРјРёР»РєР°'
           );
         }
       } finally {
@@ -69,7 +69,7 @@ export default function Catalog() {
     return () => controller.abort();
   }, []);
 
-  // Пошук, фільтрація та сортування
+  // РџРѕС€СѓРє, С„С–Р»СЊС‚СЂР°С†С–СЏ С‚Р° СЃРѕСЂС‚СѓРІР°РЅРЅСЏ
   const filteredBooks = useMemo(() => {
     const query = q.trim().toLocaleLowerCase('uk');
 
@@ -109,77 +109,77 @@ export default function Catalog() {
   function conditionLabel(condition: Book['condition']) {
     switch (condition) {
       case 'new':
-        return 'Нова';
+        return 'РќРѕРІР°';
       case 'good':
-        return 'Хороший стан';
+        return 'РҐРѕСЂРѕС€РёР№ СЃС‚Р°РЅ';
       case 'fair':
-        return 'Задовільний стан';
+        return 'Р—Р°РґРѕРІС–Р»СЊРЅРёР№ СЃС‚Р°РЅ';
     }
   }
 
   return (
     <main className="catalog-page">
-      <p className="eyebrow">Книжковий простір</p>
+      <p className="eyebrow">РљРЅРёР¶РєРѕРІРёР№ РїСЂРѕСЃС‚С–СЂ</p>
 
-      <h1>Знайдіть наступну історію</h1>
+      <h1>Р—РЅР°Р№РґС–С‚СЊ РЅР°СЃС‚СѓРїРЅСѓ С–СЃС‚РѕСЂС–СЋ</h1>
 
       <p className="catalog-subtitle">
-        Знаходьте книги для обміну або безкоштовної передачі.
-        Подаруйте прочитаним історіям нове життя.
+        Р—РЅР°С…РѕРґСЊС‚Рµ РєРЅРёРіРё РґР»СЏ РѕР±РјС–РЅСѓ Р°Р±Рѕ Р±РµР·РєРѕС€С‚РѕРІРЅРѕС— РїРµСЂРµРґР°С‡С–.
+        РџРѕРґР°СЂСѓР№С‚Рµ РїСЂРѕС‡РёС‚Р°РЅРёРј С–СЃС‚РѕСЂС–СЏРј РЅРѕРІРµ Р¶РёС‚С‚СЏ.
       </p>
 
       <Link className="catalog-add" to="/my-books">
-        + Додати свою книгу
+        + Р”РѕРґР°С‚Рё СЃРІРѕСЋ РєРЅРёРіСѓ
       </Link>
 
       <div className="catalog-toolbar">
         <label className="catalog-field">
-          <span>Пошук</span>
+          <span>РџРѕС€СѓРє</span>
           <input
             type="search"
-            placeholder="Назва книги або автор"
+            placeholder="РќР°Р·РІР° РєРЅРёРіРё Р°Р±Рѕ Р°РІС‚РѕСЂ"
             value={q}
             onChange={e => setQ(e.target.value)}
           />
         </label>
 
         <label className="catalog-field">
-          <span>Спосіб передачі</span>
+          <span>РЎРїРѕСЃС–Р± РїРµСЂРµРґР°С‡С–</span>
           <select
             value={type}
             onChange={e =>
               setType(e.target.value as typeof type)
             }
           >
-            <option value="all">Усі книги</option>
-            <option value="exchange">Обмін</option>
-            <option value="gift">Безкоштовно</option>
+            <option value="all">РЈСЃС– РєРЅРёРіРё</option>
+            <option value="exchange">РћР±РјС–РЅ</option>
+            <option value="gift">Р‘РµР·РєРѕС€С‚РѕРІРЅРѕ</option>
           </select>
         </label>
 
         <label className="catalog-field">
-          <span>Сортування</span>
+          <span>РЎРѕСЂС‚СѓРІР°РЅРЅСЏ</span>
           <select
             value={sort}
             onChange={e =>
               setSort(e.target.value as SortMode)
             }
           >
-            <option value="new">Нещодавно додані</option>
-            <option value="title">За назвою</option>
+            <option value="new">РќРµС‰РѕРґР°РІРЅРѕ РґРѕРґР°РЅС–</option>
+            <option value="title">Р—Р° РЅР°Р·РІРѕСЋ</option>
           </select>
         </label>
       </div>
 
       <div className="catalog-results">
-        <span>Знайдено книг: {filteredBooks.length}</span>
+        <span>Р—РЅР°Р№РґРµРЅРѕ РєРЅРёРі: {filteredBooks.length}</span>
 
         <button
           type="button"
           onClick={resetFilters}
           className="catalog-reset"
         >
-          Скинути фільтри
+          РЎРєРёРЅСѓС‚Рё С„С–Р»СЊС‚СЂРё
         </button>
       </div>
 
@@ -191,13 +191,13 @@ export default function Catalog() {
 
       {loading ? (
         <div className="catalog-empty">
-          Завантаження каталогу...
+          Р—Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ РєР°С‚Р°Р»РѕРіСѓ...
         </div>
       ) : !error && filteredBooks.length === 0 ? (
         <div className="catalog-empty">
-          <h2>Нічого не знайдено</h2>
+          <h2>РќС–С‡РѕРіРѕ РЅРµ Р·РЅР°Р№РґРµРЅРѕ</h2>
           <p>
-            Спробуйте змінити пошуковий запит або фільтри.
+            РЎРїСЂРѕР±СѓР№С‚Рµ Р·РјС–РЅРёС‚Рё РїРѕС€СѓРєРѕРІРёР№ Р·Р°РїРёС‚ Р°Р±Рѕ С„С–Р»СЊС‚СЂРё.
           </p>
         </div>
       ) : (
@@ -207,17 +207,17 @@ export default function Catalog() {
     to={`/book/${book.id}`}
     className="catalog-card"
     key={book.id}
-    aria-label={`Детальніше про книгу ${book.title}`}
+    aria-label={`Р”РµС‚Р°Р»СЊРЅС–С€Рµ РїСЂРѕ РєРЅРёРіСѓ ${book.title}`}
   >
               <div className="catalog-cover">
                 {book.coverUrl ? (
                   <img
                     src={`${API}${book.coverUrl}`}
-                    alt={`Обкладинка книги ${book.title}`}
+                    alt={`РћР±РєР»Р°РґРёРЅРєР° РєРЅРёРіРё ${book.title}`}
                     loading="lazy"
                   />
                 ) : (
-                  <span>📖</span>
+                  <span>рџ“–</span>
                 )}
               </div>
 
@@ -231,8 +231,8 @@ export default function Catalog() {
                 <div className="catalog-tags">
                   <span>
                     {book.listingType === 'exchange'
-                      ? 'Обмін'
-                      : 'Безкоштовно'}
+                      ? 'РћР±РјС–РЅ'
+                      : 'Р‘РµР·РєРѕС€С‚РѕРІРЅРѕ'}
                   </span>
 
                   <span>
@@ -248,25 +248,25 @@ export default function Catalog() {
 
                 <div className="catalog-owner">
                   <p>
-                    <strong>Власник:</strong> {book.ownerName}
+                    <strong>Р’Р»Р°СЃРЅРёРє:</strong> {book.ownerName}
                   </p>
 
                   {book.ownerCity && (
                     <p>
-                      <strong>Місто:</strong> {book.ownerCity}
+                      <strong>РњС–СЃС‚Рѕ:</strong> {book.ownerCity}
                     </p>
                   )}
 
                   {book.ownerContact ? (
                     <p>
-                      <strong>Контакт:</strong>{' '}
+                      <strong>РљРѕРЅС‚Р°РєС‚:</strong>{' '}
                       <span className="catalog-contact">
                         {book.ownerContact}
                       </span>
                     </p>
                   ) : (
                     <p className="catalog-muted">
-                      Контакт не опублікований
+                      РљРѕРЅС‚Р°РєС‚ РЅРµ РѕРїСѓР±Р»С–РєРѕРІР°РЅРёР№
                     </p>
                   )}
                 </div>
@@ -278,3 +278,4 @@ export default function Catalog() {
     </main>
   );
 }
+

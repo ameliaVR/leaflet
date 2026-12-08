@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import '../styles/bookdetails.css';
@@ -18,7 +18,7 @@ type Book = {
   ownerContact: string | null;
 };
 
-const API = 'http://127.0.0.1:3001';
+const API = '';
 
 export default function BookDetails() {
   const { id } = useParams<{ id: string }>();
@@ -32,7 +32,7 @@ export default function BookDetails() {
 
     async function loadBook() {
       if (!id) {
-        setError('Некоректне посилання на книгу');
+        setError('РќРµРєРѕСЂРµРєС‚РЅРµ РїРѕСЃРёР»Р°РЅРЅСЏ РЅР° РєРЅРёРіСѓ');
         setLoading(false);
         return;
       }
@@ -51,7 +51,7 @@ export default function BookDetails() {
 
         if (!response.ok) {
           throw new Error(
-            data.error || 'Не вдалося завантажити книгу'
+            data.error || 'РќРµ РІРґР°Р»РѕСЃСЏ Р·Р°РІР°РЅС‚Р°Р¶РёС‚Рё РєРЅРёРіСѓ'
           );
         }
 
@@ -61,7 +61,7 @@ export default function BookDetails() {
           setError(
             err instanceof Error
               ? err.message
-              : 'Помилка завантаження'
+              : 'РџРѕРјРёР»РєР° Р·Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ'
           );
         }
       } finally {
@@ -79,18 +79,18 @@ export default function BookDetails() {
   function conditionLabel(condition: Book['condition']) {
     switch (condition) {
       case 'new':
-        return 'Нова';
+        return 'РќРѕРІР°';
       case 'good':
-        return 'Хороший стан';
+        return 'РҐРѕСЂРѕС€РёР№ СЃС‚Р°РЅ';
       case 'fair':
-        return 'Задовільний стан';
+        return 'Р—Р°РґРѕРІС–Р»СЊРЅРёР№ СЃС‚Р°РЅ';
     }
   }
 
   if (loading) {
     return (
       <main className="book-details-page">
-        <p>Завантаження книги...</p>
+        <p>Р—Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ РєРЅРёРіРё...</p>
       </main>
     );
   }
@@ -99,12 +99,12 @@ export default function BookDetails() {
     return (
       <main className="book-details-page">
         <Link to="/catalog" className="book-details-back">
-          ← Повернутися до каталогу
+          в†ђ РџРѕРІРµСЂРЅСѓС‚РёСЃСЏ РґРѕ РєР°С‚Р°Р»РѕРіСѓ
         </Link>
 
         <div className="book-details-message" role="alert">
-          <h1>Книгу не знайдено</h1>
-          <p>{error || 'Це оголошення недоступне.'}</p>
+          <h1>РљРЅРёРіСѓ РЅРµ Р·РЅР°Р№РґРµРЅРѕ</h1>
+          <p>{error || 'Р¦Рµ РѕРіРѕР»РѕС€РµРЅРЅСЏ РЅРµРґРѕСЃС‚СѓРїРЅРµ.'}</p>
         </div>
       </main>
     );
@@ -113,7 +113,7 @@ export default function BookDetails() {
   return (
     <main className="book-details-page">
       <Link to="/catalog" className="book-details-back">
-        ← Повернутися до каталогу
+        в†ђ РџРѕРІРµСЂРЅСѓС‚РёСЃСЏ РґРѕ РєР°С‚Р°Р»РѕРіСѓ
       </Link>
 
       <div className="book-details-layout">
@@ -121,16 +121,16 @@ export default function BookDetails() {
           {book.coverUrl ? (
             <img
               src={`${API}${book.coverUrl}`}
-              alt={`Обкладинка книги ${book.title}`}
+              alt={`РћР±РєР»Р°РґРёРЅРєР° РєРЅРёРіРё ${book.title}`}
             />
           ) : (
-            <span aria-label="Обкладинка відсутня">📖</span>
+            <span aria-label="РћР±РєР»Р°РґРёРЅРєР° РІС–РґСЃСѓС‚РЅСЏ">рџ“–</span>
           )}
         </div>
 
         <section className="book-details-info">
           <p className="book-details-eyebrow">
-            Книжковий простір Leaflet
+            РљРЅРёР¶РєРѕРІРёР№ РїСЂРѕСЃС‚С–СЂ Leaflet
           </p>
 
           <h1>{book.title}</h1>
@@ -142,24 +142,24 @@ export default function BookDetails() {
           <div className="book-details-tags">
             <span>
               {book.listingType === 'exchange'
-                ? '↔ Обмін'
-                : '♡ Безкоштовно'}
+                ? 'в†” РћР±РјС–РЅ'
+                : 'в™Ў Р‘РµР·РєРѕС€С‚РѕРІРЅРѕ'}
             </span>
 
             <span>{conditionLabel(book.condition)}</span>
           </div>
 
           <div className="book-details-section">
-            <h2>Про книгу</h2>
+            <h2>РџСЂРѕ РєРЅРёРіСѓ</h2>
 
             <p>
               {book.description?.trim() ||
-                'Власник поки не додав опис цієї книги.'}
+                'Р’Р»Р°СЃРЅРёРє РїРѕРєРё РЅРµ РґРѕРґР°РІ РѕРїРёСЃ С†С–С”С— РєРЅРёРіРё.'}
             </p>
           </div>
 
           <div className="book-details-owner">
-            <h2>Власник книги</h2>
+            <h2>Р’Р»Р°СЃРЅРёРє РєРЅРёРіРё</h2>
 
             <div className="book-details-owner-top">
               <div className="book-details-avatar">
@@ -168,28 +168,28 @@ export default function BookDetails() {
 
               <div>
                 <strong>{book.ownerName}</strong>
-                <p>{book.ownerCity || 'Місто не вказано'}</p>
+                <p>{book.ownerCity || 'РњС–СЃС‚Рѕ РЅРµ РІРєР°Р·Р°РЅРѕ'}</p>
               </div>
             </div>
 
             {book.ownerContact ? (
               <div className="book-details-contact">
-                <p>Контакт для зв'язку</p>
+                <p>РљРѕРЅС‚Р°РєС‚ РґР»СЏ Р·РІ'СЏР·РєСѓ</p>
                 <strong>{book.ownerContact}</strong>
                 <small>
-                  Зв'яжіться з власником, щоб домовитися
-                  про отримання або обмін книги.
+                  Р—РІ'СЏР¶С–С‚СЊСЃСЏ Р· РІР»Р°СЃРЅРёРєРѕРј, С‰РѕР± РґРѕРјРѕРІРёС‚РёСЃСЏ
+                  РїСЂРѕ РѕС‚СЂРёРјР°РЅРЅСЏ Р°Р±Рѕ РѕР±РјС–РЅ РєРЅРёРіРё.
                 </small>
               </div>
             ) : (
               <p className="book-details-muted">
-                Власник не опублікував контактні дані.
+                Р’Р»Р°СЃРЅРёРє РЅРµ РѕРїСѓР±Р»С–РєСѓРІР°РІ РєРѕРЅС‚Р°РєС‚РЅС– РґР°РЅС–.
               </p>
             )}
           </div>
 
           <p className="book-details-date">
-            Додано:{' '}
+            Р”РѕРґР°РЅРѕ:{' '}
             {new Date(book.createdAt).toLocaleDateString('uk-UA')}
           </p>
         </section>
@@ -197,3 +197,4 @@ export default function BookDetails() {
     </main>
   );
 }
+
