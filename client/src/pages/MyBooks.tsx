@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import '../styles/mybooks.css';
 
 type Book = {
@@ -19,10 +19,10 @@ const ALLOWED_COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 function validateCover(file: File): string | null {
   if (!ALLOWED_COVER_TYPES.includes(file.type)) {
-    return 'РњРѕР¶РЅР° Р·Р°РІР°РЅС‚Р°Р¶РёС‚Рё С‚С–Р»СЊРєРё JPG, PNG Р°Р±Рѕ WebP';
+    return 'Можна завантажити тільки JPG, PNG або WebP';
   }
   if (file.size > MAX_COVER_BYTES) {
-    return 'Р РѕР·РјС–СЂ РѕР±РєР»Р°РґРёРЅРєРё РЅРµ РїРѕРІРёРЅРµРЅ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 5 РњР‘';
+    return 'Розмір обкладинки не повинен перевищувати 5 МБ';
   }
   return null;
 }
@@ -42,7 +42,7 @@ async function sendCover(bookId: string, file: File): Promise<string> {
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || 'РќРµ РІРґР°Р»РѕСЃСЏ Р·Р°РІР°РЅС‚Р°Р¶РёС‚Рё РѕР±РєР»Р°РґРёРЅРєСѓ');
+    throw new Error(data.error || 'Не вдалося завантажити обкладинку');
   }
   return data.coverUrl as string;
 }
@@ -71,11 +71,11 @@ export default function MyBooks() {
         const response = await fetch(`${API}/api/books/mine`, {
           credentials: 'include'
         });
-        if (!response.ok) throw new Error('РќРµ РІРґР°Р»РѕСЃСЏ Р·Р°РІР°РЅС‚Р°Р¶РёС‚Рё РєРЅРёРіРё');
+        if (!response.ok) throw new Error('Не вдалося завантажити книги');
         const data: { books: Book[] } = await response.json();
         setBooks(data.books);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'РџРѕРјРёР»РєР° Р·Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ');
+        setError(err instanceof Error ? err.message : 'Помилка завантаження');
       } finally {
         setLoading(false);
       }
@@ -156,17 +156,17 @@ export default function MyBooks() {
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'РќРµ РІРґР°Р»РѕСЃСЏ Р·Р±РµСЂРµРіС‚Рё РєРЅРёРіСѓ');
+      if (!response.ok) throw new Error(data.error || 'Не вдалося зберегти книгу');
       let savedBook: Book = data.book;
       let coverError = '';
 
-      // РЇРєС‰Рѕ Сѓ С„РѕСЂРјС– РІРёР±СЂР°РЅР° РѕР±РєР»Р°РґРёРЅРєР°, РґРѕРґР°С”РјРѕ С—С— РґРѕ С‰РѕР№РЅРѕ Р·Р±РµСЂРµР¶РµРЅРѕС— РєРЅРёРіРё.
+      // Якщо у формі вибрана обкладинка, додаємо її до щойно збереженої книги.
       if (coverFile) {
         try {
           const coverUrl = await sendCover(savedBook.id, coverFile);
           savedBook = { ...savedBook, coverUrl };
         } catch (err) {
-          coverError = err instanceof Error ? err.message : 'РџРѕРјРёР»РєР° Р·Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ';
+          coverError = err instanceof Error ? err.message : 'Помилка завантаження';
         }
       }
 
@@ -178,12 +178,12 @@ export default function MyBooks() {
 
       resetForm();
       if (coverError) {
-        setError(`РљРЅРёРіСѓ Р·Р±РµСЂРµР¶РµРЅРѕ, Р°Р»Рµ РѕР±РєР»Р°РґРёРЅРєСѓ РЅРµ РґРѕРґР°РЅРѕ: ${coverError}. РњРѕР¶РµС€ Р·Р°РІР°РЅС‚Р°Р¶РёС‚Рё С—С— РЅР° РєР°СЂС‚С†С– РєРЅРёРіРё.`);
+        setError(`Книгу збережено, але обкладинку не додано: ${coverError}. Можеш завантажити її на картці книги.`);
       } else {
-        setSuccess(isEditing ? 'Р—РјС–РЅРё Р·Р±РµСЂРµР¶РµРЅРѕ вњ“' : 'РљРЅРёРіСѓ РґРѕРґР°РЅРѕ вњ“');
+        setSuccess(isEditing ? 'Зміни збережено ✓' : 'Книгу додано ✓');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'РџРѕРјРёР»РєР° Р·Р±РµСЂРµР¶РµРЅРЅСЏ');
+      setError(err instanceof Error ? err.message : 'Помилка збереження');
     } finally {
       setSaving(false);
     }
@@ -199,16 +199,16 @@ export default function MyBooks() {
       setBooks(previous => previous.map(book =>
         book.id === bookId ? { ...book, coverUrl } : book
       ));
-      setSuccess('РћР±РєР»Р°РґРёРЅРєСѓ Р·Р±РµСЂРµР¶РµРЅРѕ вњ“');
+      setSuccess('Обкладинку збережено ✓');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'РџРѕРјРёР»РєР° Р·Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ');
+      setError(err instanceof Error ? err.message : 'Помилка завантаження');
     } finally {
       setUploadingId(null);
     }
   }
 
   async function deleteBook(id: string) {
-    if (!window.confirm('РўРѕС‡РЅРѕ РІРёРґР°Р»РёС‚Рё С†СЋ РєРЅРёРіСѓ Р· Р±С–Р±Р»С–РѕС‚РµРєРё?')) return;
+    if (!window.confirm('Точно видалити цю книгу з бібліотеки?')) return;
     setDeletingId(id);
     setError('');
     setSuccess('');
@@ -220,14 +220,14 @@ export default function MyBooks() {
       });
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || 'РќРµ РІРґР°Р»РѕСЃСЏ РІРёРґР°Р»РёС‚Рё РєРЅРёРіСѓ');
+        throw new Error(data.error || 'Не вдалося видалити книгу');
       }
 
       setBooks(previous => previous.filter(book => book.id !== id));
       if (editingId === id) resetForm();
-      setSuccess('РљРЅРёРіСѓ РІРёРґР°Р»РµРЅРѕ вњ“');
+      setSuccess('Книгу видалено ✓');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'РџРѕРјРёР»РєР° РІРёРґР°Р»РµРЅРЅСЏ');
+      setError(err instanceof Error ? err.message : 'Помилка видалення');
     } finally {
       setDeletingId(null);
     }
@@ -235,58 +235,58 @@ export default function MyBooks() {
 
   return (
     <main className="mybooks-page">
-      <p className="mybooks-eyebrow">РћСЃРѕР±РёСЃС‚Р° Р±С–Р±Р»С–РѕС‚РµРєР°</p>
-      <h1>РњРѕС— РєРЅРёРіРё</h1>
+      <p className="mybooks-eyebrow">Особиста бібліотека</p>
+      <h1>Мої книги</h1>
       <p className="mybooks-subtitle">
-        Р”С–Р»РёСЃСЏ С–СЃС‚РѕСЂС–СЏРјРё, РѕР±РјС–РЅСЋР№СЃСЏ РєРЅРёРіР°РјРё С‚Р° РґР°СЂСѓР№ С—Рј РЅРѕРІРµ Р¶РёС‚С‚СЏ.
+        Ділися історіями, обмінюйся книгами та даруй їм нове життя.
       </p>
 
       <section className="mybooks-panel">
-        <h2>{editingId ? 'Р РµРґР°РіСѓРІР°С‚Рё РєРЅРёРіСѓ' : 'Р”РѕРґР°С‚Рё РєРЅРёРіСѓ'}</h2>
+        <h2>{editingId ? 'Редагувати книгу' : 'Додати книгу'}</h2>
 
         <form onSubmit={saveBook} className="mybooks-form">
-          <label htmlFor="book-title">РќР°Р·РІР° РєРЅРёРіРё</label>
+          <label htmlFor="book-title">Назва книги</label>
           <input id="book-title" value={title} onChange={e => setTitle(e.target.value)}
-            maxLength={200} required placeholder="РќР°РїСЂРёРєР»Р°Рґ, РњР°Р»РµРЅСЊРєРёР№ РїСЂРёРЅС†" />
+            maxLength={200} required placeholder="Наприклад, Маленький принц" />
 
-          <label htmlFor="book-author">РђРІС‚РѕСЂ</label>
+          <label htmlFor="book-author">Автор</label>
           <input id="book-author" value={author} onChange={e => setAuthor(e.target.value)}
-            maxLength={150} required placeholder="РђРЅС‚СѓР°РЅ РґРµ РЎРµРЅС‚-Р•РєР·СЋРїРµСЂС–" />
+            maxLength={150} required placeholder="Антуан де Сент-Екзюпері" />
 
-          <label htmlFor="book-description">РћРїРёСЃ</label>
+          <label htmlFor="book-description">Опис</label>
           <textarea id="book-description" value={description}
             onChange={e => setDescription(e.target.value)} maxLength={2000}
-            placeholder="РљРѕСЂРѕС‚РєРѕ СЂРѕР·РєР°Р¶Рё РїСЂРѕ РєРЅРёРіСѓ..." />
+            placeholder="Коротко розкажи про книгу..." />
 
-          <label htmlFor="book-condition">РЎС‚Р°РЅ РєРЅРёРіРё</label>
+          <label htmlFor="book-condition">Стан книги</label>
           <select id="book-condition" value={condition}
             onChange={e => setCondition(e.target.value as Book['condition'])}>
-            <option value="new">РќРѕРІР°</option>
-            <option value="good">РҐРѕСЂРѕС€РёР№ СЃС‚Р°РЅ</option>
-            <option value="fair">Р—Р°РґРѕРІС–Р»СЊРЅРёР№ СЃС‚Р°РЅ</option>
+            <option value="new">Нова</option>
+            <option value="good">Хороший стан</option>
+            <option value="fair">Задовільний стан</option>
           </select>
 
-          <label htmlFor="book-type">РўРёРї РѕРіРѕР»РѕС€РµРЅРЅСЏ</label>
+          <label htmlFor="book-type">Тип оголошення</label>
           <select id="book-type" value={listingType}
             onChange={e => setListingType(e.target.value as Book['listingType'])}>
-            <option value="exchange">РћР±РјС–РЅСЏС‚Рё</option>
-            <option value="gift">Р’С–РґРґР°С‚Рё Р±РµР·РєРѕС€С‚РѕРІРЅРѕ</option>
+            <option value="exchange">Обміняти</option>
+            <option value="gift">Віддати безкоштовно</option>
           </select>
 
-          <label htmlFor="book-cover">РћР±РєР»Р°РґРёРЅРєР° РєРЅРёРіРё (РЅРµРѕР±РѕРІ'СЏР·РєРѕРІРѕ)</label>
+          <label htmlFor="book-cover">Обкладинка книги (необов'язково)</label>
           <input id="book-cover" ref={coverInputRef} type="file"
             accept="image/jpeg,image/png,image/webp" onChange={selectFormCover} />
           <p className="mybooks-hint">
-            JPG, PNG Р°Р±Рѕ WebP РґРѕ 5 РњР‘. {editingId ? 'РЇРєС‰Рѕ РЅРµ РІРёР±СЂР°С‚Рё С„Р°Р№Р», РїРѕРїРµСЂРµРґРЅСЏ РѕР±РєР»Р°РґРёРЅРєР° Р·Р°Р»РёС€РёС‚СЊСЃСЏ.' : 'РњРѕР¶РЅР° РґРѕРґР°С‚Рё РѕР±РєР»Р°РґРёРЅРєСѓ РїС–Р·РЅС–С€Рµ.'}
+            JPG, PNG або WebP до 5 МБ. {editingId ? 'Якщо не вибрати файл, попередня обкладинка залишиться.' : 'Можна додати обкладинку пізніше.'}
           </p>
 
           <div className="mybooks-actions">
             <button type="submit" disabled={saving}>
-              {saving ? 'Р—Р±РµСЂРµР¶РµРЅРЅСЏ...' : editingId ? 'Р—Р±РµСЂРµРіС‚Рё Р·РјС–РЅРё' : '+ Р”РѕРґР°С‚Рё РєРЅРёРіСѓ'}
+              {saving ? 'Збереження...' : editingId ? 'Зберегти зміни' : '+ Додати книгу'}
             </button>
             {editingId && (
               <button type="button" className="mybooks-cancel" onClick={cancelEdit} disabled={saving}>
-                РЎРєР°СЃСѓРІР°С‚Рё
+                Скасувати
               </button>
             )}
           </div>
@@ -297,14 +297,14 @@ export default function MyBooks() {
       {success && <p className="mybooks-success" role="status">{success}</p>}
 
       <section className="mybooks-library">
-        <h2>РњРѕСЏ Р±С–Р±Р»С–РѕС‚РµРєР°</h2>
+        <h2>Моя бібліотека</h2>
         {loading ? (
-          <p>Р—Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ РєРЅРёРі...</p>
+          <p>Завантаження книг...</p>
         ) : books.length === 0 ? (
           <div className="mybooks-empty">
-            <span aria-hidden="true">рџ“љ</span>
-            <h3>РўСѓС‚ РїРѕРєРё РЅРµРјР°С” РєРЅРёРі</h3>
-            <p>Р”РѕРґР°Р№ СЃРІРѕСЋ РїРµСЂС€Сѓ РєРЅРёРіСѓ РґР»СЏ РѕР±РјС–РЅСѓ Р°Р±Рѕ РїРѕРґР°СЂСѓРЅРєР°.</p>
+            <span aria-hidden="true">📚</span>
+            <h3>Тут поки немає книг</h3>
+            <p>Додай свою першу книгу для обміну або подарунка.</p>
           </div>
         ) : (
           <div className="mybooks-grid">
@@ -313,9 +313,9 @@ export default function MyBooks() {
                 <div className="mybooks-cover">
                   {book.coverUrl ? (
                     <img className="mybooks-cover-image"
-                      src={`${API}${book.coverUrl}`} alt={`РћР±РєР»Р°РґРёРЅРєР° РєРЅРёРіРё В«${book.title}В»`} />
+                      src={`${API}${book.coverUrl}`} alt={`Обкладинка книги «${book.title}»`} />
                   ) : (
-                    <span aria-hidden="true">рџ“–</span>
+                    <span aria-hidden="true">📖</span>
                   )}
                 </div>
 
@@ -326,29 +326,29 @@ export default function MyBooks() {
 
                   <div className="mybooks-tags">
                     <span className="mybooks-tag">
-                      {book.listingType === 'exchange' ? 'РћР±РјС–РЅ' : 'Р‘РµР·РєРѕС€С‚РѕРІРЅРѕ'}
+                      {book.listingType === 'exchange' ? 'Обмін' : 'Безкоштовно'}
                     </span>
                     <span className="mybooks-tag">
-                      {book.condition === 'new' ? 'РќРѕРІР°'
-                        : book.condition === 'good' ? 'РҐРѕСЂРѕС€РёР№ СЃС‚Р°РЅ' : 'Р—Р°РґРѕРІС–Р»СЊРЅРёР№ СЃС‚Р°РЅ'}
+                      {book.condition === 'new' ? 'Нова'
+                        : book.condition === 'good' ? 'Хороший стан' : 'Задовільний стан'}
                     </span>
                   </div>
 
                   <div className="mybooks-card-actions">
                     <button type="button" className="mybooks-edit"
                       onClick={() => startEdit(book)} disabled={saving || deletingId === book.id}>
-                      вњЋ Р РµРґР°РіСѓРІР°С‚Рё
+                      ✎ Редагувати
                     </button>
                     <button type="button" className="mybooks-delete"
                       onClick={() => void deleteBook(book.id)} disabled={deletingId === book.id}>
-                      {deletingId === book.id ? 'Р’РёРґР°Р»РµРЅРЅСЏ...' : 'Р’РёРґР°Р»РёС‚Рё'}
+                      {deletingId === book.id ? 'Видалення...' : 'Видалити'}
                     </button>
                   </div>
                 </div>
 
                 <div className="mybooks-upload">
                   <label htmlFor={`cover-${book.id}`}>
-                    {book.coverUrl ? 'Р—Р°РјС–РЅРёС‚Рё РѕР±РєР»Р°РґРёРЅРєСѓ' : 'Р”РѕРґР°С‚Рё РѕР±РєР»Р°РґРёРЅРєСѓ'}
+                    {book.coverUrl ? 'Замінити обкладинку' : 'Додати обкладинку'}
                   </label>
                   <input id={`cover-${book.id}`} type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -358,7 +358,7 @@ export default function MyBooks() {
                       e.currentTarget.value = '';
                       if (file) void uploadCover(book.id, file);
                     }} />
-                  {uploadingId === book.id && <p role="status">Р—Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ...</p>}
+                  {uploadingId === book.id && <p role="status">Завантаження...</p>}
                 </div>
               </article>
             ))}
@@ -368,4 +368,3 @@ export default function MyBooks() {
     </main>
   );
 }
-
