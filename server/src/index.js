@@ -15,6 +15,10 @@ import { pool } from './db.js';
 const app = express();
 app.disable('x-powered-by');
 
+if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+}
+
 const port = Number(process.env.PORT || 3001);
 const cookieName = 'leaflet_session';
 const isProduction = process.env.NODE_ENV === 'production';
@@ -495,7 +499,21 @@ app.post('/api/books/:id/cover', requireAuth, coverLimit, coverUpload.single('co
   }
 });
 
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.get('/api/health', async (_req, res) => {
+    try {
+        await pool.query('SELECT 1');
+
+        res.json({
+            ok: true,
+            database: 'connected'
+        });
+    } catch {
+        res.status(503).json({
+            ok: false,
+            database: 'disconnected'
+        });
+    }
+});
 
 app.use((err, _req, res, next) => {
   if (err instanceof multer.MulterError) {
@@ -513,4 +531,6 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Помилка сервера' });
 });
 
-app.listen(port, () => console.log(`Leaflet API: http://127.0.0.1:${port}`));
+app.listen(port, '0.0.0.0', () => {
+    console.log(`Leaflet API running on port ${port}`);
+});
